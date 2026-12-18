@@ -8,7 +8,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 final class Store {
- static final String[] CATS={"Other","Food","Travel","Shopping","Bills","Health","Education","Family","Entertainment","Rent","Gifts"};
+ static final String[] CATS={"Food","Travel","Shopping","Family","Other"};
  static final String[] MODES={"UPI","Cash","Debit card","Credit card","Bank"};
  static final String[] INCOME={"Salary","Freelance","Interest","Other income"};
  static SharedPreferences prefs(Context c){return c.getSharedPreferences("paisa_data_v1",0);}

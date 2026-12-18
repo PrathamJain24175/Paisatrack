@@ -68,11 +68,11 @@ public class MainActivity extends Activity {
   AlertDialog d=new AlertDialog.Builder(this).setTitle("Choose month").setView(l).setNeutralButton("This month",(x,w)->{month=YearMonth.now();render();}).setNegativeButton("Cancel",null).setPositiveButton("Apply",null).create();
   d.setOnShowListener(x->d.getButton(-1).setOnClickListener(v->{try{YearMonth m=YearMonth.parse(e.getText().toString().trim());if(m.isAfter(YearMonth.now()))throw new Exception();month=m;d.dismiss();render();}catch(Exception ex){e.setError("Enter a valid past/current month, e.g. 2026-12");}}));d.show();
  }
- Spinner spinner(String[] values,String selected){Spinner s=new Spinner(this);ArrayAdapter<String> a=new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,values);s.setAdapter(a);for(int i=0;i<values.length;i++)if(values[i].equals(selected))s.setSelection(i);return s;}
+ Spinner spinner(String[] values,String selected){Spinner s=new Spinner(this);ArrayList<String> choices=new ArrayList<>(Arrays.asList(values));if(selected!=null&&!selected.isEmpty()&&!choices.contains(selected))choices.add(selected);ArrayAdapter<String> a=new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,choices);s.setAdapter(a);if(choices.contains(selected))s.setSelection(choices.indexOf(selected));return s;}
  void editor(JSONObject old,String type){
   LinearLayout l=column();l.setPadding(dp(20),dp(10),dp(20),dp(4));
   EditText amount=new EditText(this);amount.setHint("Amount (₹)");amount.setInputType(InputType.TYPE_CLASS_NUMBER|InputType.TYPE_NUMBER_FLAG_DECIMAL);if(old!=null)amount.setText(java.math.BigDecimal.valueOf(old.optLong("paise"),2).toPlainString());l.addView(amount);
-  l.addView(text("Category",12,MUTED,true));Spinner cat=spinner(type.equals("Income")?Store.INCOME:Store.CATS,old==null?"":old.optString("category"));l.addView(cat);gap(l,8);
+  l.addView(text("Category",12,MUTED,true));Spinner cat=spinner(type.equals("Income")?Store.INCOME:Store.CATS,old==null?(type.equals("Expense")?"Other":""):old.optString("category"));l.addView(cat);gap(l,8);
   l.addView(text("Payment method",12,MUTED,true));Spinner mode=spinner(Store.MODES,old==null?"":old.optString("mode"));l.addView(mode);
   EditText note=new EditText(this);note.setHint("Note (optional)");note.setSingleLine(false);if(old!=null)note.setText(old.optString("note"));l.addView(note);
   long[] ts={old==null?System.currentTimeMillis():old.optLong("time")};
