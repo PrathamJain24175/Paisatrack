@@ -23,12 +23,15 @@ jobs:
         with:
           gradle-version: '8.9'
       - name: Install Android SDK platform and build tools
-        run: sdkmanager "platforms;android-35" "build-tools;34.0.0"
+        uses: android-actions/setup-android@v4
+        with:
+          cmdline-tools-version: 12266719
+          packages: "platform-tools platforms;android-35 build-tools;34.0.0"
       - name: Build debug APK
         run: gradle --no-daemon :app:assembleDebug
       - name: Verify and stage APK
         run: |
-          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk
+          "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools/34.0.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk
           mkdir -p output
           cp app/build/outputs/apk/debug/app-debug.apk output/PaisaTrack.apk
       - name: Upload installable APK
