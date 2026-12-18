@@ -30,13 +30,17 @@ public class MainActivity extends Activity {
  void weight(LinearLayout l,View v){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.setMargins(dp(3),0,dp(3),0);l.addView(v,p);}
  void toast(String s){Toast.makeText(this,s,Toast.LENGTH_SHORT).show();}
  void pinWidget(){
+  String[] options={"Compact · 4×4\nSmall numeric keypad","Classic · 4×5\nLarge calculator keypad","Quick Tap · 4×3\nTap preset rupee amounts and save","Dashboard · 4×5\nIncome, net cash flow and exact entry"};
+  new AlertDialog.Builder(this).setTitle("Choose a widget layout").setItems(options,(d,i)->pinWidgetProvider(ExpenseWidget.PROVIDERS[i])).setNegativeButton("Cancel",null).show();
+ }
+ void pinWidgetProvider(Class<?> provider){
   AppWidgetManager manager=AppWidgetManager.getInstance(this);
   if(!manager.isRequestPinAppWidgetSupported()){
-   new AlertDialog.Builder(this).setTitle("Add PaisaTrack widget").setMessage("Touch and hold a blank area of your home screen, tap Widgets, then find PaisaTrack quick expense. Try a blank page with at least 4×4 cells available.").setPositiveButton("OK",null).show();
+   new AlertDialog.Builder(this).setTitle("Add PaisaTrack widget").setMessage("Touch and hold a blank area of your home screen, tap Widgets, then choose one of the four PaisaTrack layouts. Use an empty page if the larger widgets don't fit.").setPositiveButton("OK",null).show();
    return;
   }
   try{
-   boolean sent=manager.requestPinAppWidget(new ComponentName(this,ExpenseWidget.class),null,null);
+   boolean sent=manager.requestPinAppWidget(new ComponentName(this,provider),null,null);
    toast(sent?"Confirm placement on the home screen":"Please use the launcher’s Widgets menu");
   }catch(Exception e){toast("Please use the launcher’s Widgets menu");}
  }
