@@ -1,5 +1,6 @@
 package com.pratham.paisatrack;
 import android.app.*;
+import android.appwidget.AppWidgetManager;
 import android.os.Bundle;
 import android.content.*;
 import android.graphics.Color;
@@ -28,10 +29,22 @@ public class MainActivity extends Activity {
  void gap(LinearLayout l,int n){Space s=new Space(this);l.addView(s,new LinearLayout.LayoutParams(1,dp(n)));}
  void weight(LinearLayout l,View v){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.setMargins(dp(3),0,dp(3),0);l.addView(v,p);}
  void toast(String s){Toast.makeText(this,s,Toast.LENGTH_SHORT).show();}
+ void pinWidget(){
+  AppWidgetManager manager=AppWidgetManager.getInstance(this);
+  if(!manager.isRequestPinAppWidgetSupported()){
+   new AlertDialog.Builder(this).setTitle("Add PaisaTrack widget").setMessage("Touch and hold a blank area of your home screen, tap Widgets, then find PaisaTrack quick expense. Try a blank page with at least 4×4 cells available.").setPositiveButton("OK",null).show();
+   return;
+  }
+  try{
+   boolean sent=manager.requestPinAppWidget(new ComponentName(this,ExpenseWidget.class),null,null);
+   toast(sent?"Confirm placement on the home screen":"Please use the launcher’s Widgets menu");
+  }catch(Exception e){toast("Please use the launcher’s Widgets menu");}
+ }
  void render(){
   LinearLayout root=column();root.setBackgroundColor(BG);root.setPadding(dp(18),dp(12),dp(18),dp(12));root.setFitsSystemWindows(true);setContentView(root);
   LinearLayout header=row();TextView title=text("PaisaTrack",25,INK,true);header.addView(title,new LinearLayout.LayoutParams(0,-2,1));header.addView(button("Backup",GREEN,CARD,this::backupMenu));root.addView(header);
-  gap(root,14);
+  gap(root,6);root.addView(button("⊞  Add widget to home screen",GREEN,CARD,this::pinWidget));
+  gap(root,12);
   LinearLayout monthRow=row();monthRow.addView(button("‹",INK,CARD,()->{month=month.minusMonths(1);render();}));TextView mm=button(Store.monthName(month)+"  ▾",INK,BG,this::chooseMonth);monthRow.addView(mm,new LinearLayout.LayoutParams(0,-2,1));monthRow.addView(button("›",INK,CARD,()->{if(month.isBefore(YearMonth.now()))month=month.plusMonths(1);render();}));root.addView(monthRow);
   gap(root,14);
   long expense=Store.total(this,month,"Expense"),income=Store.total(this,month,"Income");
